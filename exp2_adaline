@@ -1,0 +1,46 @@
+%identification of parameters of an fir filter using adaline
+clc;
+clear;
+close all;
+%initialisation
+x=rand(1,1000);
+x=x-mean(x); %becoz  this input is biased around mean so by subtracting mean we are making it unbiased
+A=[0.2 0.7 0.2];
+N=rand(1,1000);
+N=N-mean(N);%did later
+N=0.5*N;
+E=[];
+w=rand(1,3);
+eta=0.1; %step size
+X=zeros(1,3);
+for i=1:700
+    X(2:3)=X(1:2); %shifting
+    X(1)=x(i); % changing 1st value as input value 
+    y=A*X';
+    y=y+N(i);
+    yp=w*X'; 
+    e=y-yp;
+    E=[E e];
+    w=w+2*eta*e*X;  %2 bcoz we take e^2
+end
+
+%testing
+X=zeros(1,3);
+Y=[];
+Yp=[]; %creatig blank matrix so that we can append values
+for i=701:1000
+     X(2:3)=X(1:2); %shifting
+    X(1)=x(i);
+    y=A*X';
+    yp=w*X';
+    Y=[Y y];
+    Yp=[Yp yp];
+end
+figure
+subplot(3,1,1)
+plot(E)
+subplot(3,1,2)
+ plot(Yp(1:30)); %after noise
+ hold on
+ subplot(3,1,3)
+ plot(Y(1:30));
