@@ -1,0 +1,36 @@
+%design and gate using perceptron network
+clc 
+clear all;
+close all;
+X=[0 0; 0 1; 1 0; 1 1];
+Y=[0 0 0 1];
+w=rand(2,1);
+b=rand(1);
+E=[];
+lr=0.01;
+for j=1:100 %for training multiple times
+for i=1:4
+    y=X(i,:)*w+b;
+    if(y<=0)
+        y=0;
+    else
+        y=1;
+    end
+    e=Y(i)-y;
+    E=[E e];
+    w=w+2*lr*e*X(i,:)';
+    b=b+2*lr*e;
+end
+end
+for i=1:4
+     y=X(i,:)*w+b;
+    if(y<=0)
+        y=0;
+    else
+        y=1;
+    end
+    disp([X(i,:) y]);
+end
+figure
+
+plot(E);
