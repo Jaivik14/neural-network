@@ -1,0 +1,73 @@
+clc;
+clear all;
+close all;
+
+%CNN
+% url = 'https://storage.googleapis.com/cvdf-datasets/mnist/';
+% files = {'train-images-idx3-ubyte.gz', ...
+%          'train-labels-idx1-ubyte.gz', ...
+%          't10k-images-idx3-ubyte.gz', ...
+%          't10k-labels-idx1-ubyte.gz'};
+% for i = 1:length(files)
+%     if ~isfile(files{i})
+%         websave(files{i}, [url files{i}]);
+%         gunzip(files{i});
+%     end
+% end
+function images = loadMNISTImages(filename)
+    fid = fopen(filename,'rb');
+    fread(fid,1,'int32',0,'ieee-be');  % magic number
+    numImages = fread(fid,1,'int32',0,'ieee-be');
+    numRows   = fread(fid,1,'int32',0,'ieee-be');
+    numCols   = fread(fid,1,'int32',0,'ieee-be');
+    images = fread(fid,inf,'unsigned char');
+    fclose(fid);
+    images = reshape(images, numCols, numRows, 1, numImages);
+    images = double(images) / 255;
+end
+function labels = loadMNISTLabels(filename)
+    fid = fopen(filename,'rb');
+    fread(fid,1,'int32',0,'ieee-be');
+    fread(fid,1,'int32',0,'ieee-be');
+    labels = fread(fid,inf,'unsigned char');
+    fclose(fid);
+end
+% Load data
+XTrain = loadMNISTImages('train-images-idx3-ubyte');
+YTrain = loadMNISTLabels('train-labels-idx1-ubyte');
+XTest  = loadMNISTImages('t10k-images-idx3-ubyte');
+YTest  = loadMNISTLabels('t10k-labels-idx1-ubyte');
+% Convert labels to categorical
+YTrain = categorical(YTrain);
+YTest  = categorical(YTest);
+layers = [
+    imageInputLayer([28 28 1], 'Normalization','none')
+    convolution2dLayer(3, 8, 'Padding','same')
+    reluLayer
+    maxPooling2dLayer(2, 'Stride',2)
+    convolution2dLayer(3, 16, 'Padding','same')
+    reluLayer
+    maxPooling2dLayer(2, 'Stride',2)
+    fullyConnectedLayer(10)
+    softmaxLayer
+    classificationLayer
+];
+options = trainingOptions('sgdm', ...
+    'InitialLearnRate', 0.01, ...
+    'MaxEpochs', 10, ...
+    'MiniBatchSize', 128, ...
+    'Shuffle', 'every-epoch', ...
+    'ValidationData', {XTest, YTest}, ...
+    'Verbose', true, ...
+    'Plots', 'training-progress');
+netCNN = trainNetwork(XTrain, YTrain, layers, options);
+YPred = classify(netCNN, XTest);
+accuracy = mean(YPred == YTest);
+fprintf('CNN Test Accuracy = %.2f %%\n', accuracy*100);
+
+idx = randi(numel(YTest));
+img = XTest(:,:,:,idx);
+figure
+imshow(img,[])
+title(['Predicted: ', char(YPred(idx)), ...
+       ' | True: ', char(YTest(idx))])

@@ -1,0 +1,65 @@
+%ANN
+clc;
+clear all;
+close all;
+
+% url = 'https://storage.googleapis.com/cvdf-datasets/mnist/';
+% files = {'train-images-idx3-ubyte.gz', ...
+%          'train-labels-idx1-ubyte.gz', ...
+%          't10k-images-idx3-ubyte.gz', ...
+%          't10k-labels-idx1-ubyte.gz'};
+% for i = 1:length(files)
+%     if ~isfile(files{i})
+%         websave(files{i}, [url files{i}]);
+%         gunzip(files{i});
+%     end
+% end
+
+function images = loadMNISTImages(filename)
+    fid = fopen(filename,'rb');
+    fread(fid,1,'int32',0,'ieee-be');
+    numImages = fread(fid,1,'int32',0,'ieee-be');
+    numRows = fread(fid,1,'int32',0,'ieee-be');
+    numCols = fread(fid,1,'int32',0,'ieee-be');
+    images = fread(fid,inf,'unsigned char');
+    fclose(fid);
+    images = reshape(images,numCols*numRows,numImages);
+    images = double(images)/255;
+end
+function labels = loadMNISTLabels(filename)
+    fid = fopen(filename,'rb');
+    fread(fid,1,'int32',0,'ieee-be');
+    fread(fid,1,'int32',0,'ieee-be');
+    labels = fread(fid,inf,'unsigned char');
+    fclose(fid);
+end
+% Load data
+XTrain = loadMNISTImages('train-images-idx3-ubyte');
+YTrain = loadMNISTLabels('train-labels-idx1-ubyte');
+XTest  = loadMNISTImages('t10k-images-idx3-ubyte');
+YTest  = loadMNISTLabels('t10k-labels-idx1-ubyte');
+% Convert labels to one-hot vectors
+YTrain_oh = full(ind2vec(YTrain'+1));
+YTest_oh  = full(ind2vec(YTest'+1));
+% Create a simple feedforward ANN
+hiddenLayerSize = 100;
+net = patternnet(hiddenLayerSize);
+% Training settings
+net.trainFcn = 'trainscg';    % Scaled Conjugate Gradient
+net.performFcn = 'crossentropy';
+% Train / validation split
+net.divideParam.trainRatio = 0.8;
+net.divideParam.valRatio   = 0.1;
+net.divideParam.testRatio  = 0.1;
+net = train(net, XTrain, YTrain_oh);
+YPred = net(XTest);
+[~, predictedLabels] = max(YPred);
+predictedLabels = predictedLabels - 1;
+accuracy = sum(predictedLabels' == YTest) / numel(YTest);
+fprintf('Test Accuracy = %.2f %%\n', accuracy*100);
+idx = randi(10000);
+img = reshape(XTest(:,idx),28,28);
+figure
+imshow(img,[])
+title(['Predicted: ', num2str(predictedLabels(idx)), ...
+       ' | True: ', num2str(YTest(idx))])

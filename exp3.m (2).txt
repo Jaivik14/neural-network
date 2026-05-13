@@ -1,0 +1,57 @@
+clc;
+clear all;
+close all;
+
+X= linspace(0, 10, 1000); % Input
+Y = 0.1*(X.*X) + 0.2*X + 0.3; % Target non-linear Function
+X = (X-min(X))/(max(X)-min(X));
+Y = (Y-min(Y))/(max(Y)-min(Y));
+idx = randperm(1000);
+X = X(idx);
+Y = Y(idx);
+w1 = rand(4,3);
+w2 = rand(1, 4);
+b1 = rand(4,1);
+b2 = rand(1,1);
+E = [];
+eta = 0.305;
+% Training
+for itr = 1:40
+for i = 1:700
+    x = [X(i); X(i); X(i)];
+    y = Y(i); 
+    z1 = dlarray((w1* x) + b1); % pre-activation
+    a1 = sigmoid(z1); %sigmoid activation
+    z2 = w2 * a1 + b2 ;
+    a2 = z2; % Linear activation
+    e = a2 - Y(i);
+    E = [E e*e];
+    d1 = e;
+    d2 = (w2'* d1) .* (sigmoid(z1).*(1-sigmoid(z1)));
+    w2 = w2 - eta*d1 * a1';
+    b2 = b2 - eta*d1;
+    w1 = w1 - eta*(d2 * x');
+    b1 = b1 - eta*d2;
+end
+end
+XP = [];
+YP = [];
+for i = 701:1000
+    x = [X(i); X(i); X(i)];
+    % forward only
+    z1 = w1*x + b1;
+    a1 = sigmoid(z1);
+    yhat = w2*a1 + b2;
+    XP(end+1) = X(i);
+    YP(end+1) = yhat;
+end
+figure
+plot(E)
+xlabel('Iteration')
+ylabel('Error')
+figure
+scatter(X(701:1000), Y(701:1000))
+hold on
+scatter(XP, YP)
+legend('Actual','Predicted')
+title('Prediction vs True')

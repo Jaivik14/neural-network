@@ -1,0 +1,92 @@
+clc;
+clear all;
+close all;
+
+load fisheriris.mat
+x = meas(:,3:4);
+y = [-ones(1,50), ones(1,100)]';
+
+% Combine input and target
+
+D = [x ,y];
+p = randperm(150);
+% Shuffle dataset
+D = D(p,:);
+
+%% =====================================================
+% STEP 2: INITIALIZE WEIGHTS
+% =====================================================
+
+w = rand(1,2);    % weight vector
+b = rand(1);      % bias
+
+mu = 0.1;         % learning rate
+
+%% =====================================================
+% STEP 3: TRAIN SVM
+% =====================================================
+
+for i = 1:105
+    if (D(i,3)*(w*D(i,1:2)'+b)-1)<0
+        if( D(i,3)*(w*D(i,1:2)'))>0
+            e=0.5;
+            w= w+2*mu*e*D(i,1:2);
+            b = b+2*e*mu;
+        else
+            e = D(i,3)*2;
+            w= w+2*mu*e*D(i,1:2);
+            b = b+2*e*mu;
+        end
+    end
+end
+  
+finalweights =w;
+fianlbias=b;
+disp('Final Weights')
+disp(w)
+disp('Final bias')
+disp(b)
+
+class1 = D(D(:,3)==-1,1:2);
+class2 = D(D(:,3)==1,1:2);
+
+figure;
+
+% Plot class -1
+scatter(class1(:,1),class1(:,2), ...
+    'ro','filled');
+
+hold on;
+
+% Plot class +1
+scatter(class2(:,1),class2(:,2), ...
+    'bo','filled');
+
+%% =====================================================
+% DECISION BOUNDARY
+% =====================================================
+
+x1 = linspace(min(D(:,1)), ...
+              max(D(:,1)),100);
+
+x2 = -(w(1)*x1 + b)/w(2);
+
+plot(x1,x2,'k','LineWidth',2);
+
+%% =====================================================
+% GRAPH SETTINGS
+% =====================================================
+
+xlabel('petal length');
+ylabel('petal width');
+
+title('SVM Decision Boundary');
+
+legend('Class -1', ...
+       'Class +1', ...
+       'Decision Boundary');
+
+grid on;
+hold off;
+
+disp('SVM Training Completed');

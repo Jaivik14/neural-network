@@ -1,0 +1,7 @@
+% Load your FIS file from the designer
+fis = readfis("mamdanitype1.fis");  % Adjust path if needed
+
+% Example input: temp = 30, humidity = 60
+output = evalfis(fis, [45 79]);
+
+disp(['Fan Speed Output: ', num2str(output)]);

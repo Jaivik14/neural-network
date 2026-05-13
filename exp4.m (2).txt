@@ -1,0 +1,39 @@
+clc;
+clear all;
+close all;
+load fisheriris 
+E = [];
+x = meas;
+C = x(randperm(150, 3), :)
+for itr = 1:20
+D = zeros(150, 3);
+C_new = zeros(3, 4);
+Q = zeros(150,1);
+for i=1:150
+    for j = 1:3
+        D(i, j) = sum((x(i, :) - C(j, :)).^2);
+    end
+    [~, q] = min(D(i, :));
+    Q(i) = q;
+    C_new(q, :) = C_new(q, :) + x(i, :);
+end
+for i=1:3
+    C_new(i, :) = C_new(i, :)/sum(Q==i);
+end
+E = [E sum(sum((C - C_new).^2))];
+C = C_new;
+end
+figure
+plot(E)
+figure
+scatter3(x(Q==1,1), x(Q==1,2),x(Q==1,3), 'r')
+hold on
+scatter3(x(Q==2,1), x(Q==2,2), x(Q==2,3),'g')
+scatter3(x(Q==3,1), x(Q==3,2), x(Q==3,3),'b')
+scatter3(C(:,1), C(:,2),C(:,3), 200, 'k', '*')
+hold off
+
+figure
+scatter3(x(:,1),x(:,2),x(:,3))
+
+%%use wine , glass dataset use this one for file and 2dplot/
